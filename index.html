@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carga de Mantenimiento</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+    p.sub {
+      margin: 0 0 20px;
+      color: #475569;
+      font-size: 14px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 12px;
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: #1d4ed8;
+      color: #ffffff;
+      flex: 1;
+    }
+    .btn-secondary {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+    }
+    #estado {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .ok {
+      display: block !important;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .err {
+      display: block !important;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    #visorReporteWrap {
+      display: none;
+      margin-top: 24px;
+      border-top: 2px solid #cbd5e1;
+      padding-top: 18px;
+    }
+    .visor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .visor-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+    .visor-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #visorMarco {
+      width: 100%;
+      min-height: 460px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Carga de Información — Mantenimiento Industrial</h1>
+    <p class="sub">Agrega notas técnicas, mediciones, repuestos o evidencias al mismo ID de sesión (OT) desde PC o celular.</p>
+
+    <form id="formPC">
+      <div class="row">
+        <div class="field">
+          <label for="sessionId">ID de Sesión / Orden (OT)</label>
+          <input id="sessionId" type="text" placeholder="Ej. OT-2026-018" required />
+        </div>
+        <div class="field">
+          <label for="tipoMantenimiento">Tipo de Mantenimiento</label>
+          <select id="tipoMantenimiento">
+            <option value="preventivo">Preventivo</option>
+            <option value="predictivo">Predictivo</option>
+            <option value="correctivo">Correctivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="equipoActivo">Equipo / Activo</label>
+        <input id="equipoActivo" type="text" placeholder="Ej. Bomba PC-05 o Motor MPc-2032" />
+      </div>
+
+      <div class="field">
+        <label for="notasTecnicas">Notas técnicas, mediciones, repuestos u horas-hombre</label>
+        <textarea id="notasTecnicas" placeholder="Ej. Eje doblado / cortar eje"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="imagenArchivo">Imagen de respaldo (opcional)</label>
+        <input id="imagenArchivo" type="file" accept="image/*" />
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="btnEnviar">Enviar aporte a la sesión</button>
+        <button type="button" class="btn-secondary" id="btnGenerar">Generar informe</button>
+      </div>
+    </form>
+
+    <div id="estado"></div>
+
+    <div id="visorReporteWrap">
+      <div class="visor-header">
+        <h2>Vista previa del informe</h2>
+        <div class="visor-actions">
+          <button type="button" class="btn-outline" id="btnAbrirPestana">Abrir en pestaña nueva</button>
+          <button type="button" class="btn-outline" id="btnImprimirVisor">Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+      <iframe id="visorMarco" title="Reporte de Mantenimiento"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK_PRODUCCION = 'https://tecnicapensaca.app.n8n.cloud/webhook/carga-pc';
+    const VENTANA_ANTIDUPLICADO_MS = 10000;
+
+    const form = document.getElementById('formPC');
+    const estado = document.getElementById('estado');
+    const btnEnviar = document.getElementById('btnEnviar');
+    const btnGenerar = document.getElementById('btnGenerar');
+
+    const sessionInput = document.getElementById('sessionId');
+    const tipoInput = document.getElementById('tipoMantenimiento');
+    const equipoInput = document.getElementById('equipoActivo');
+    const notasInput = document.getElementById('notasTecnicas');
+    const archivoInput = document.getElementById('imagenArchivo');
+
+    const visorWrap = document.getElementById('visorReporteWrap');
+    const visorMarco = document.getElementById('visorMarco');
+    const btnAbrirPestana = document.getElementById('btnAbrirPestana');
+    const btnImprimirVisor = document.getElementById('btnImprimirVisor');
+
+    let ultimoEnvio = { huella: '', timestamp: 0 };
+    let ultimoHtmlGenerado = '';
+
+    function normalizarOT(valor) {
+      return String(valor ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+    }
+
+    sessionInput.value = normalizarOT(localStorage.getItem('n8n_session_id') || '');
+
+    sessionInput.addEventListener('blur', () => {
+      sessionInput.value = normalizarOT(sessionInput.value);
+    });
+
+    function guardarSesion() {
+      const sesionLimpia = normalizarOT(sessionInput.value);
+      sessionInput.value = sesionLimpia;
+      if (sesionLimpia) {
+        localStorage.setItem('n8n_session_id', sesionLimpia);
+      }
+    }
+
+    function mostrarEstado(texto, esError = false) {
+      estado.textContent = texto;
+      estado.className = esError ? 'err' : 'ok';
+    }
+
+    function escaparHtml(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function leerArchivoBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function normalizarDatosReporte(rawData, fallback) {
+      let data = rawData;
+
+      if (Array.isArray(data)) {
+        data = data[0] || {};
+      }
+      if (data && typeof data === 'object' && data.json && typeof data.json === 'object') {
+        data = data.json;
+      }
+
+      if (typeof data === 'string' && data.trim().startsWith('<')) {
+        return { htmlDirecto: data.trim(), entradas: [] };
+      }
+
+      if (typeof data === 'string') {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          return { htmlDirecto: null, textoCrudo: data, entradas: [] };
+        }
+      }
+
+      const sesionObj =
+        (data && typeof data.sesion === 'object' && data.sesion) ||
+        (data && typeof data.session === 'object' && data.session) ||
+        (data && typeof data === 'object' ? data : {});
+
+      const posiblesEntradas =
+        (Array.isArray(data?.entradas) && data.entradas) ||
+        (Array.isArray(data?.entries) && data.entries) ||
+        (Array.isArray(data?.rows) && data.rows) ||
+        (Array.isArray(data?.items) && data.items) ||
+        [];
+
+      const sessionObjetivo = normalizarOT(
+        sesionObj.session_id || data?.session_id || fallback.sessionId || ''
+      );
+
+      const vistos = new Set();
+      const entradasLimpias = posiblesEntradas
+        .map((row) => (row && row.json && typeof row.json === 'object' ? row.json : row))
+        .filter((row) => {
+          if (!row || typeof row !== 'object') return false;
+
+          if (row.session_id && sessionObjetivo) {
+            if (normalizarOT(row.session_id) !== sessionObjetivo) {
+              return false;
+            }
+          }
+
+          const contenido = String(row.contenido_crudo ?? row.texto ?? row.contenido ?? '').trim();
+          if (!contenido) return false;
+
+          const claveUnica = String(
+            row.entry_id || `${row.creado_en || ''}|${row.tipo_entrada || ''}|${contenido}`
+          ).trim();
+
+          if (vistos.has(claveUnica)) return false;
+          vistos.add(claveUnica);
+          return true;
+        })
+        .sort((a, b) => {
+          const seqA = Number(a.orden_secuencia ?? 0);
+          const seqB = Number(b.orden_secuencia ?? 0);
+          if (seqA !== seqB) return seqA - seqB;
+          return String(a.creado_en || '').localeCompare(String(b.creado_en || ''));
+        });
+
+      return {
+        htmlDirecto: null,
+        sessionId: sessionObjetivo || 'SIN_ID',
+        tipoMantenimiento:
+          sesionObj.tipo_mantenimiento || data?.tipo_mantenimiento || fallback.tipoMantenimiento || 'No especificado',
+        equipoActivo:
+          sesionObj.equipo_activo || data?.equipo_activo || fallback.equipoActivo || 'No especificado',
+        estadoActual: sesionObj.estado || data?.estado || 'abierto',
+        entradas: entradasLimpias
+      };
+    }
+
+    function construirHtmlReporte(info) {
+      if (info.htmlDirecto) return info.htmlDirecto;
+
+      const filas = info.entradas.length
+        ? info.entradas
+            .map((n, idx) => {
+              const contenido = String(n.contenido_crudo ?? n.texto ?? n.contenido ?? '').trim();
+              return `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td>${escaparHtml(n.creado_en || '-')}</td>
+                  <td>${escaparHtml(n.tipo_entrada || 'texto')}</td>
+                  <td>${escaparHtml(contenido)}</td>
+                  <td>${escaparHtml(n.entry_id || '-')}</td>
+                </tr>`;
+            })
+            .join('')
+        : `<tr><td colspan="5" style="text-align:center;padding:14px;color:#64748b;">No hay entradas con contenido registradas para esta sesión.</td></tr>`;
+
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reporte de Mantenimiento - ${escaparHtml(info.sessionId)}</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; margin: 24px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 20px; }
+    .btn-print { padding: 8px 14px; background: #0f172a; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; }
+    .meta { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; }
+    .meta p { margin: 2px 0; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #0f172a; color: #ffffff; text-align: left; padding: 9px 10px; border: 1px solid #0f172a; }
+    td { padding: 8px 10px; border: 1px solid #cbd5e1; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    @media print { .btn-print { display: none; } body { margin: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <h1>Reporte de Mantenimiento</h1>
+    <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+  <div class="meta">
+    <p><strong>Sesión / OT:</strong> ${escaparHtml(info.sessionId)}</p>
+    <p><strong>Tipo de mantenimiento:</strong> ${escaparHtml(info.tipoMantenimiento)}</p>
+    <p><strong>Equipo / Activo:</strong> ${escaparHtml(info.equipoActivo)}</p>
+    <p><strong>Estado:</strong> ${escaparHtml(info.estadoActual)}</p>
+    <p><strong>Total de entradas válidas:</strong> ${info.entradas.length}</p>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:45px;">#</th>
+        <th style="width:155px;">Fecha / Hora</th>
+        <th style="width:95px;">Tipo</th>
+        <th>Contenido</th>
+        <th style="width:165px;">ID Entrada</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${filas}
+    </tbody>
+  </table>
+</body>
+</html>`;
+    }
+
+    function mostrarInformeEnVisor(htmlString) {
+      ultimoHtmlGenerado = htmlString;
+      visorWrap.style.display = 'block';
+      visorMarco.srcdoc = htmlString;
+      visorWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    btnAbrirPestana.addEventListener('click', () => {
+      if (!ultimoHtmlGenerado) return;
+      const blob = new Blob([ultimoHtmlGenerado], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+
+    btnImprimirVisor.addEventListener('click', () => {
+      if (!visorMarco.contentWindow) return;
+      visorMarco.contentWindow.focus();
+      visorMarco.contentWindow.print();
+    });
+
+    function setCargando(activo) {
+      btnEnviar.disabled = activo;
+      btnGenerar.disabled = activo;
+    }
+
+    async function enviarPayload(accion) {
+      guardarSesion();
+
+      const sessionId = normalizarOT(sessionInput.value);
+      const tipoMantenimiento = tipoInput.value;
+      const equipoActivo = equipoInput.value.trim();
+      const notasTecnicas = notasInput.value.trim();
+      const archivo = archivoInput.files[0];
+
+      if (!sessionId) {
+        mostrarEstado('Completa el ID de Sesión (OT).', true);
+        sessionInput.focus();
+        return;
+      }
+
+      if (accion === 'agregar_entrada' && !notasTecnicas && !archivo) {
+        mostrarEstado('Escribe una nota técnica o adjunta una imagen antes de enviar el aporte.', true);
+        notasInput.focus();
+        return;
+      }
+
+      const textoFinal = notasTecnicas || (archivo ? `[Imagen adjunta: ${archivo.name}]` : '');
+      const huellaEnvio = `${sessionId}|${textoFinal}|${archivo ? archivo.name : ''}`;
+      const ahora = Date.now();
+
+      if (
+        accion === 'agregar_entrada' &&
+        huellaEnvio === ultimoEnvio.huella &&
+        ahora - ultimoEnvio.timestamp < VENTANA_ANTIDUPLICADO_MS
+      ) {
+        mostrarEstado('Este mismo aporte ya se acaba de enviar para esa OT. Evitamos duplicarlo.', true);
+        return;
+      }
+
+      let imagenBase64 = null;
+      let imagenNombre = null;
+      if (archivo && accion === 'agregar_entrada') {
+        imagenBase64 = await leerArchivoBase64(archivo);
+        imagenNombre = archivo.name;
+      }
+
+      const payload = {
+        origen: 'web_form',
+        accion,
+        session_id: sessionId,
+        tipo_mantenimiento: tipoMantenimiento,
+        equipo_activo: equipoActivo,
+        texto: textoFinal,
+        imagen_base64: imagenBase64,
+        imagen_nombre: imagenNombre,
+        enviado_en: new Date().toISOString()
+      };
+
+      setCargando(true);
+      try {
+        mostrarEstado(
+          accion === 'generar_informe'
+            ? 'Consultando datos del informe...'
+            : 'Guardando aporte en n8n...'
+        );
+
+        const res = await fetch(WEBHOOK_PRODUCCION, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const respuestaTexto = await res.text();
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} - ${respuestaTexto || res.statusText}`);
+        }
+
+        if (accion === 'generar_informe') {
+          let parsed = respuestaTexto;
+          try {
+            parsed = JSON.parse(respuestaTexto);
+          } catch {
+            // Se conserva como texto o HTML
+          }
+
+          const info = normalizarDatosReporte(parsed, {
+            sessionId,
+            tipoMantenimiento,
+            equipoActivo
+          });
+
+          const htmlFinal = construirHtmlReporte(info);
+          if (!htmlFinal || htmlFinal.trim().length < 20) {
+            throw new Error('La respuesta del informe llegó vacía desde n8n.');
+          }
+
+          mostrarInformeEnVisor(htmlFinal);
+
+          mostrarEstado(
+            info.htmlDirecto
+              ? `Informe generado para ${sessionId}.`
+              : `Informe generado para ${sessionId} (${info.entradas.length} entradas válidas).`
+          );
+        } else {
+          ultimoEnvio = { huella: huellaEnvio, timestamp: Date.now() };
+          mostrarEstado(`Información registrada en ${sessionId}.\n${respuestaTexto || 'OK'}`);
+          notasInput.value = '';
+          archivoInput.value = '';
+        }
+      } catch (err) {
+        mostrarEstado(`Error al comunicar con n8n: ${err.message}`, true);
+      } finally {
+        setCargando(false);
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      enviarPayload('agregar_entrada');
+    });
+
+    btnGenerar.addEventListener('click', () => {
+      enviarPayload('generar_informe');
+    });
+  </script>
+</body>
+</html>

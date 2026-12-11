@@ -3,129 +3,297 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carga de Mantenimiento</title>
+  <title>Mantenimiento Industrial — Consola de Campo</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok-bg: #052e16;
+      --ok-text: #86efac;
+      --ok-border: #16a34a;
+      --warn-bg: #451a03;
+      --warn-text: #fcd34d;
+      --warn-border: #d97706;
+      --err-bg: #450a0a;
+      --err-text: #fca5a5;
+      --err-border: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
       margin: 0;
-      padding: 20px;
+      padding: 16px;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-    .card {
-      max-width: 780px;
+
+    .app {
+      max-width: 900px;
       margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 24px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
     h1 {
-      margin: 0 0 6px;
+      margin: 0;
       font-size: 20px;
     }
-    p.sub {
-      margin: 0 0 20px;
-      color: #475569;
-      font-size: 14px;
+
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
     }
-    .row {
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .badge.online {
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .badge.offline {
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
     }
-    @media (max-width: 600px) {
-      .row {
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 {
         grid-template-columns: 1fr;
       }
       body {
-        padding: 12px;
+        padding: 10px;
       }
-      .card {
-        padding: 16px;
+      .app {
+        padding: 14px;
       }
     }
+
     .field {
       margin-bottom: 14px;
     }
+
     label {
       display: block;
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+      color: #e2e8f0;
     }
+
     input, select, textarea {
       width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
-      border: 1px solid #94a3b8;
-      border-radius: 5px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 14px;
       font-family: inherit;
     }
+
     textarea {
-      min-height: 110px;
+      min-height: 96px;
       resize: vertical;
     }
+
+    .flow-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .flow-box strong {
+      color: #93c5fd;
+    }
+
+    .loto-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--warn-border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .loto-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #f59e0b;
+    }
+
+    .photo-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .photo-card label {
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .photo-preview {
+      margin-top: 8px;
+      width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    .audio-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button {
+      padding: 11px 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #fff;
+    }
+
+    .btn-warn {
+      background: #b45309;
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid #64748b;
+    }
+
     .actions {
       display: flex;
       gap: 10px;
-      margin-top: 18px;
       flex-wrap: wrap;
+      margin-top: 16px;
     }
-    button {
-      padding: 11px 16px;
-      border: none;
-      border-radius: 5px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: #1d4ed8;
-      color: #ffffff;
-      flex: 1;
-    }
-    .btn-secondary {
-      background: #0f172a;
-      color: #ffffff;
-    }
-    .btn-outline {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #94a3b8;
-    }
+
     #estado {
       margin-top: 16px;
-      padding: 10px 12px;
-      border-radius: 5px;
+      padding: 11px 13px;
+      border-radius: 6px;
       font-size: 13px;
       display: none;
       white-space: pre-wrap;
     }
+
     .ok {
       display: block !important;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
     }
+
+    .warn {
+      display: block !important;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
     .err {
       display: block !important;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
     }
+
     #visorReporteWrap {
       display: none;
       margin-top: 24px;
-      border-top: 2px solid #cbd5e1;
+      border-top: 2px solid var(--border);
       padding-top: 18px;
     }
+
     .visor-header {
       display: flex;
       justify-content: space-between;
@@ -134,63 +302,116 @@
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
+
     .visor-header h2 {
       margin: 0;
       font-size: 17px;
     }
-    .visor-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+
     #visorMarco {
       width: 100%;
-      min-height: 460px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      min-height: 540px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       background: #ffffff;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Carga de Información — Mantenimiento Industrial</h1>
-    <p class="sub">Agrega notas técnicas, mediciones, repuestos o evidencias al mismo ID de sesión (OT) desde PC o celular.</p>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>Mantenimiento Industrial — Registro de Campo</h1>
+        <p class="sub">Flujos por tipo de intervención, evidencias fotográficas y reporte técnico por OT.</p>
+      </div>
+      <div class="badges">
+        <span id="netBadge" class="badge online">Conexión: Verificando</span>
+        <span id="colaBadge" class="badge">Pendientes offline: 0</span>
+        <button type="button" class="btn-warn" id="btnSincronizar" style="display:none; padding:7px 11px; font-size:12px;">
+          Sincronizar cola
+        </button>
+      </div>
+    </div>
 
-    <form id="formPC">
-      <div class="row">
+    <form id="formCampo">
+      <div class="grid-3">
         <div class="field">
-          <label for="sessionId">ID de Sesión / Orden (OT)</label>
+          <label for="sessionId">Orden de Trabajo / Sesión (OT)</label>
           <input id="sessionId" type="text" placeholder="Ej. OT-2026-018" required />
         </div>
         <div class="field">
           <label for="tipoMantenimiento">Tipo de Mantenimiento</label>
           <select id="tipoMantenimiento">
-            <option value="preventivo">Preventivo</option>
-            <option value="predictivo">Predictivo</option>
-            <option value="correctivo">Correctivo</option>
+            <option value="correctivo">Correctivo (Falla / Parada)</option>
+            <option value="preventivo">Preventivo (Checklist / Ruta)</option>
+            <option value="predictivo">Predictivo (Condición / Medición)</option>
           </select>
+        </div>
+        <div class="field">
+          <label for="tecnicoNombre">Técnico / Responsable</label>
+          <input id="tecnicoNombre" type="text" placeholder="Nombre o cuadrilla" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="equipoActivo">Equipo / Tag del Activo</label>
+          <input id="equipoActivo" type="text" placeholder="Ej. Bomba PC-05 / TAG-MTR-203" />
+        </div>
+        <div class="field">
+          <label for="ubicacionPlanta">Planta / Área / Línea</label>
+          <input id="ubicacionPlanta" type="text" placeholder="Ej. Sala de Bombas / Línea 2" />
+        </div>
+      </div>
+
+      <div id="guiaFlujo" class="flow-box"></div>
+
+      <div class="loto-box">
+        <input id="lotoConfirmado" type="checkbox" />
+        <label for="lotoConfirmado" style="margin:0; cursor:pointer;">
+          <strong>LOTO / Seguridad:</strong> Confirmo bloqueo y etiquetado (o condiciones seguras verificadas) antes de intervenir el equipo.
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="notasTecnicas">Hallazgos, causa raíz, mediciones, repuestos u horas-hombre</label>
+        <textarea id="notasTecnicas" placeholder="Describe la falla o inspección, lecturas (PSI, A, °C, mm/s), repuestos usados y horas-hombre..."></textarea>
+        <div class="audio-row">
+          <button type="button" class="btn-outline" id="btnGrabarAudio">Grabar nota de voz</button>
+          <button type="button" class="btn-outline" id="btnDetenerAudio" disabled>Detener</button>
+          <span id="estadoAudio" style="font-size:12px; color:#94a3b8;">Sin audio grabado</span>
         </div>
       </div>
 
       <div class="field">
-        <label for="equipoActivo">Equipo / Activo</label>
-        <input id="equipoActivo" type="text" placeholder="Ej. Bomba PC-05 o Motor MPc-2032" />
-      </div>
-
-      <div class="field">
-        <label for="notasTecnicas">Notas técnicas, mediciones, repuestos u horas-hombre</label>
-        <textarea id="notasTecnicas" placeholder="Ej. Eje doblado / cortar eje"></textarea>
-      </div>
-
-      <div class="field">
-        <label for="imagenArchivo">Imagen de respaldo (opcional)</label>
-        <input id="imagenArchivo" type="file" accept="image/*" />
+        <label>Evidencias Fotográficas (se incluyen en el informe)</label>
+        <div class="grid-2">
+          <div class="photo-card">
+            <label for="fotoAntes">1. Antes / Falla / LOTO / Placa</label>
+            <input id="fotoAntes" type="file" accept="image/*" capture="environment" />
+            <img id="prevAntes" class="photo-preview" alt="Vista previa Antes" />
+          </div>
+          <div class="photo-card">
+            <label for="fotoDurante">2. Durante / Medición / Repuesto</label>
+            <input id="fotoDurante" type="file" accept="image/*" capture="environment" />
+            <img id="prevDurante" class="photo-preview" alt="Vista previa Durante" />
+          </div>
+          <div class="photo-card">
+            <label for="fotoDespues">3. Después / Operando / Cierre</label>
+            <input id="fotoDespues" type="file" accept="image/*" capture="environment" />
+            <img id="prevDespues" class="photo-preview" alt="Vista previa Después" />
+          </div>
+          <div class="photo-card">
+            <label for="fotoExtra">4. Evidencia adicional / Termografía</label>
+            <input id="fotoExtra" type="file" accept="image/*" capture="environment" />
+            <img id="prevExtra" class="photo-preview" alt="Vista previa Adicional" />
+          </div>
+        </div>
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn-primary" id="btnEnviar">Enviar aporte a la sesión</button>
-        <button type="button" class="btn-secondary" id="btnGenerar">Generar informe</button>
+        <button type="submit" class="btn-primary" id="btnEnviar">Registrar aporte en OT</button>
+        <button type="button" class="btn-secondary" id="btnGenerar">Generar informe técnico</button>
       </div>
     </form>
 
@@ -198,60 +419,66 @@
 
     <div id="visorReporteWrap">
       <div class="visor-header">
-        <h2>Vista previa del informe</h2>
-        <div class="visor-actions">
+        <h2>Informe Técnico de Mantenimiento</h2>
+        <div class="actions" style="margin:0;">
           <button type="button" class="btn-outline" id="btnAbrirPestana">Abrir en pestaña nueva</button>
           <button type="button" class="btn-outline" id="btnImprimirVisor">Imprimir / Guardar PDF</button>
         </div>
       </div>
-      <iframe id="visorMarco" title="Reporte de Mantenimiento"></iframe>
+      <iframe id="visorMarco" title="Informe Técnico de Mantenimiento"></iframe>
     </div>
   </div>
 
   <script>
     const WEBHOOK_PRODUCCION = 'https://tecnicapensaca.app.n8n.cloud/webhook/carga-pc';
-    const VENTANA_ANTIDUPLICADO_MS = 10000;
+    const CLAVE_COLA_OFFLINE = 'manto_cola_offline_v1';
+    const VENTANA_ANTIDUPLICADO_MS = 8000;
 
-    const form = document.getElementById('formPC');
+    const form = document.getElementById('formCampo');
     const estado = document.getElementById('estado');
-    const btnEnviar = document.getElementById('btnEnviar');
-    const btnGenerar = document.getElementById('btnGenerar');
+    const netBadge = document.getElementById('netBadge');
+    const colaBadge = document.getElementById('colaBadge');
+    const btnSincronizar = document.getElementById('btnSincronizar');
+    const guiaFlujo = document.getElementById('guiaFlujo');
 
     const sessionInput = document.getElementById('sessionId');
     const tipoInput = document.getElementById('tipoMantenimiento');
+    const tecnicoInput = document.getElementById('tecnicoNombre');
     const equipoInput = document.getElementById('equipoActivo');
+    const ubicacionInput = document.getElementById('ubicacionPlanta');
+    const lotoInput = document.getElementById('lotoConfirmado');
     const notasInput = document.getElementById('notasTecnicas');
-    const archivoInput = document.getElementById('imagenArchivo');
+
+    const btnEnviar = document.getElementById('btnEnviar');
+    const btnGenerar = document.getElementById('btnGenerar');
+    const btnGrabarAudio = document.getElementById('btnGrabarAudio');
+    const btnDetenerAudio = document.getElementById('btnDetenerAudio');
+    const estadoAudio = document.getElementById('estadoAudio');
 
     const visorWrap = document.getElementById('visorReporteWrap');
     const visorMarco = document.getElementById('visorMarco');
     const btnAbrirPestana = document.getElementById('btnAbrirPestana');
     const btnImprimirVisor = document.getElementById('btnImprimirVisor');
 
+    const slotsFoto = [
+      { etapa: 'Antes / LOTO / Placa', input: document.getElementById('fotoAntes'), preview: document.getElementById('prevAntes') },
+      { etapa: 'Durante / Medición', input: document.getElementById('fotoDurante'), preview: document.getElementById('prevDurante') },
+      { etapa: 'Después / Operando', input: document.getElementById('fotoDespues'), preview: document.getElementById('prevDespues') },
+      { etapa: 'Evidencia / Termografía', input: document.getElementById('fotoExtra'), preview: document.getElementById('prevExtra') }
+    ];
+
     let ultimoEnvio = { huella: '', timestamp: 0 };
     let ultimoHtmlGenerado = '';
+    let mediaRecorder = null;
+    let chunksAudio = [];
+    let audioBase64Actual = null;
+    let audioMimeActual = null;
+
+    // Historial local por OT para garantizar que las fotos y aportes cargados se vean en el informe incluso si n8n no devuelve base64
+    const historialLocalPorOT = JSON.parse(localStorage.getItem('manto_historial_ot_v1') || '{}');
 
     function normalizarOT(valor) {
       return String(valor ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
-    }
-
-    sessionInput.value = normalizarOT(localStorage.getItem('n8n_session_id') || '');
-
-    sessionInput.addEventListener('blur', () => {
-      sessionInput.value = normalizarOT(sessionInput.value);
-    });
-
-    function guardarSesion() {
-      const sesionLimpia = normalizarOT(sessionInput.value);
-      sessionInput.value = sesionLimpia;
-      if (sesionLimpia) {
-        localStorage.setItem('n8n_session_id', sesionLimpia);
-      }
-    }
-
-    function mostrarEstado(texto, esError = false) {
-      estado.textContent = texto;
-      estado.className = esError ? 'err' : 'ok';
     }
 
     function escaparHtml(valor) {
@@ -262,7 +489,46 @@
         .replace(/"/g, '&quot;');
     }
 
-    function leerArchivoBase64(file) {
+    function mostrarEstado(texto, tipo = 'ok') {
+      estado.textContent = texto;
+      estado.className = tipo;
+    }
+
+    function actualizarGuiaFlujo() {
+      const tipo = tipoInput.value;
+      if (tipo === 'correctivo') {
+        guiaFlujo.innerHTML = '<strong>Flujo Correctivo:</strong> Registra falla, causa raíz, tiempo de parada, repuestos usados y horas-hombre, respaldando con fotos de <strong>Antes</strong> (daño), <strong>Durante</strong> y <strong>Después</strong> (operando).';
+      } else if (tipo === 'preventivo') {
+        guiaFlujo.innerHTML = '<strong>Flujo Preventivo:</strong> Verifica checklist por horas o calendario, limpieza, lubricación y ajustes, adjuntando evidencias del estado del equipo y cierre.';
+      } else {
+        guiaFlujo.innerHTML = '<strong>Flujo Predictivo:</strong> Captura lecturas de temperatura, vibración, corriente o presión y adjunta fotos de termografía, manómetro o analizador para evaluar criticidad.';
+      }
+    }
+
+    function leerColaOffline() {
+      try {
+        return JSON.parse(localStorage.getItem(CLAVE_COLA_OFFLINE) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarColaOffline(cola) {
+      localStorage.setItem(CLAVE_COLA_OFFLINE, JSON.stringify(cola));
+      actualizarEstadoRedYCola();
+    }
+
+    function actualizarEstadoRedYCola() {
+      const online = navigator.onLine;
+      netBadge.textContent = online ? 'Conexión: Online' : 'Conexión: Offline';
+      netBadge.className = `badge ${online ? 'online' : 'offline'}`;
+
+      const cola = leerColaOffline();
+      colaBadge.textContent = `Pendientes offline: ${cola.length}`;
+      btnSincronizar.style.display = cola.length > 0 && online ? 'inline-block' : 'none';
+    }
+
+    function archivoABase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -271,160 +537,354 @@
       });
     }
 
-    function normalizarDatosReporte(rawData, fallback) {
-      let data = rawData;
-
-      if (Array.isArray(data)) {
-        data = data[0] || {};
-      }
-      if (data && typeof data === 'object' && data.json && typeof data.json === 'object') {
-        data = data.json;
-      }
-
-      if (typeof data === 'string' && data.trim().startsWith('<')) {
-        return { htmlDirecto: data.trim(), entradas: [] };
-      }
-
-      if (typeof data === 'string') {
-        try {
-          data = JSON.parse(data);
-        } catch {
-          return { htmlDirecto: null, textoCrudo: data, entradas: [] };
+    slotsFoto.forEach((slot) => {
+      slot.input.addEventListener('change', async () => {
+        const file = slot.input.files[0];
+        if (!file) {
+          slot.preview.style.display = 'none';
+          slot.preview.removeAttribute('src');
+          return;
         }
+        const dataUrl = await archivoABase64(file);
+        slot.preview.src = dataUrl;
+        slot.preview.style.display = 'block';
+      });
+    });
+
+    btnGrabarAudio.addEventListener('click', async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          mostrarEstado('Este navegador no soporta grabación de audio directa; puedes escribir la nota técnica.', 'warn');
+          return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunksAudio = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunksAudio.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(chunksAudio, { type: mediaRecorder.mimeType || 'audio/webm' });
+          audioMimeActual = blob.type;
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            audioBase64Actual = reader.result;
+            estadoAudio.textContent = `Audio listo (${Math.round(blob.size / 1024)} KB)`;
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+        btnGrabarAudio.disabled = true;
+        btnDetenerAudio.disabled = false;
+        estadoAudio.textContent = 'Grabando en planta...';
+      } catch (err) {
+        mostrarEstado(`No se pudo acceder al micrófono: ${err.message}`, 'err');
       }
+    });
 
-      const sesionObj =
-        (data && typeof data.sesion === 'object' && data.sesion) ||
-        (data && typeof data.session === 'object' && data.session) ||
-        (data && typeof data === 'object' ? data : {});
+    btnDetenerAudio.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      btnGrabarAudio.disabled = false;
+      btnDetenerAudio.disabled = true;
+    });
 
-      const posiblesEntradas =
-        (Array.isArray(data?.entradas) && data.entradas) ||
-        (Array.isArray(data?.entries) && data.entries) ||
-        (Array.isArray(data?.rows) && data.rows) ||
-        (Array.isArray(data?.items) && data.items) ||
-        [];
-
-      const sessionObjetivo = normalizarOT(
-        sesionObj.session_id || data?.session_id || fallback.sessionId || ''
-      );
-
-      const vistos = new Set();
-      const entradasLimpias = posiblesEntradas
-        .map((row) => (row && row.json && typeof row.json === 'object' ? row.json : row))
-        .filter((row) => {
-          if (!row || typeof row !== 'object') return false;
-
-          if (row.session_id && sessionObjetivo) {
-            if (normalizarOT(row.session_id) !== sessionObjetivo) {
-              return false;
-            }
-          }
-
-          const contenido = String(row.contenido_crudo ?? row.texto ?? row.contenido ?? '').trim();
-          if (!contenido) return false;
-
-          const claveUnica = String(
-            row.entry_id || `${row.creado_en || ''}|${row.tipo_entrada || ''}|${contenido}`
-          ).trim();
-
-          if (vistos.has(claveUnica)) return false;
-          vistos.add(claveUnica);
-          return true;
-        })
-        .sort((a, b) => {
-          const seqA = Number(a.orden_secuencia ?? 0);
-          const seqB = Number(b.orden_secuencia ?? 0);
-          if (seqA !== seqB) return seqA - seqB;
-          return String(a.creado_en || '').localeCompare(String(b.creado_en || ''));
-        });
-
-      return {
-        htmlDirecto: null,
-        sessionId: sessionObjetivo || 'SIN_ID',
-        tipoMantenimiento:
-          sesionObj.tipo_mantenimiento || data?.tipo_mantenimiento || fallback.tipoMantenimiento || 'No especificado',
-        equipoActivo:
-          sesionObj.equipo_activo || data?.equipo_activo || fallback.equipoActivo || 'No especificado',
-        estadoActual: sesionObj.estado || data?.estado || 'abierto',
-        entradas: entradasLimpias
-      };
+    function guardarHistorialLocal(ot, registro) {
+      if (!historialLocalPorOT[ot]) historialLocalPorOT[ot] = [];
+      historialLocalPorOT[ot].push(registro);
+      localStorage.setItem('manto_historial_ot_v1', JSON.stringify(historialLocalPorOT));
     }
 
-    function construirHtmlReporte(info) {
-      if (info.htmlDirecto) return info.htmlDirecto;
+    function construirInformeHTML(ot, meta, aportes) {
+      const fotosEncontradas = [];
+      aportes.forEach((ap, idx) => {
+        if (Array.isArray(ap.fotos)) {
+          ap.fotos.forEach((f) => {
+            if (f && f.dataUrl) {
+              fotosEncontradas.push({
+                etapa: f.etapa || 'Evidencia',
+                dataUrl: f.dataUrl,
+                nombre: f.nombre || `foto_${idx + 1}.jpg`,
+                fecha: ap.enviado_en || '',
+                nota: ap.texto || ''
+              });
+            }
+          });
+        }
+      });
 
-      const filas = info.entradas.length
-        ? info.entradas
-            .map((n, idx) => {
-              const contenido = String(n.contenido_crudo ?? n.texto ?? n.contenido ?? '').trim();
-              return `
-                <tr>
-                  <td>${idx + 1}</td>
-                  <td>${escaparHtml(n.creado_en || '-')}</td>
-                  <td>${escaparHtml(n.tipo_entrada || 'texto')}</td>
-                  <td>${escaparHtml(contenido)}</td>
-                  <td>${escaparHtml(n.entry_id || '-')}</td>
-                </tr>`;
-            })
-            .join('')
-        : `<tr><td colspan="5" style="text-align:center;padding:14px;color:#64748b;">No hay entradas con contenido registradas para esta sesión.</td></tr>`;
+      const filasAportes = aportes.length
+        ? aportes.map((ap, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escaparHtml(ap.enviado_en || '-')}</td>
+              <td>${escaparHtml(ap.tipo_mantenimiento || meta.tipo || '-')}</td>
+              <td>${escaparHtml(ap.texto || '-')}${ap.audio_base64 ? '<br><em>[Nota de voz adjunta]</em>' : ''}</td>
+              <td>${ap.loto_confirmado ? 'Verificado' : 'No marcado'}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Sin aportes registrados aún para esta OT.</td></tr>`;
+
+      const tarjetasFotos = fotosEncontradas.length
+        ? `<div class="photo-grid">${fotosEncontradas.map((f) => `
+            <div class="photo-item">
+              <div class="photo-tag">${escaparHtml(f.etapa)}</div>
+              <img src="${f.dataUrl}" alt="${escaparHtml(f.etapa)}" />
+              <div class="photo-cap">${escaparHtml(f.nota || f.nombre)}</div>
+            </div>
+          `).join('')}</div>`
+        : `<p style="color:#64748b;font-size:13px;">No se adjuntaron fotografías en los aportes de esta OT.</p>`;
 
       return `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Reporte de Mantenimiento - ${escaparHtml(info.sessionId)}</title>
+  <title>Informe de Mantenimiento — ${escaparHtml(ot)}</title>
   <style>
     body { font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; margin: 24px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; }
     h1 { margin: 0; font-size: 20px; }
+    h2 { font-size: 16px; margin: 22px 0 10px; border-left: 4px solid #1d4ed8; padding-left: 10px; }
     .btn-print { padding: 8px 14px; background: #0f172a; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; }
-    .meta { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; }
-    .meta p { margin: 2px 0; font-size: 13px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 14px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 14px; border-radius: 6px; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { background: #0f172a; color: #ffffff; text-align: left; padding: 9px 10px; border: 1px solid #0f172a; }
+    th { background: #0f172a; color: #fff; text-align: left; padding: 9px 10px; border: 1px solid #0f172a; }
     td { padding: 8px 10px; border: 1px solid #cbd5e1; vertical-align: top; }
     tr:nth-child(even) td { background: #f8fafc; }
-    @media print { .btn-print { display: none; } body { margin: 12px; } }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .photo-item { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: #fff; }
+    .photo-tag { font-weight: 700; font-size: 12px; color: #1d4ed8; margin-bottom: 6px; text-transform: uppercase; }
+    .photo-item img { width: 100%; height: 180px; object-fit: cover; border-radius: 4px; border: 1px solid #e2e8f0; }
+    .photo-cap { font-size: 12px; color: #334155; margin-top: 6px; }
+    @media print { .btn-print { display: none; } body { margin: 10px; } }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <h1>Reporte de Mantenimiento</h1>
+  <div class="head">
+    <h1>Informe Técnico de Mantenimiento Industrial</h1>
     <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
   </div>
+
   <div class="meta">
-    <p><strong>Sesión / OT:</strong> ${escaparHtml(info.sessionId)}</p>
-    <p><strong>Tipo de mantenimiento:</strong> ${escaparHtml(info.tipoMantenimiento)}</p>
-    <p><strong>Equipo / Activo:</strong> ${escaparHtml(info.equipoActivo)}</p>
-    <p><strong>Estado:</strong> ${escaparHtml(info.estadoActual)}</p>
-    <p><strong>Total de entradas válidas:</strong> ${info.entradas.length}</p>
+    <div><strong>OT / Sesión:</strong> ${escaparHtml(ot)}</div>
+    <div><strong>Tipo:</strong> ${escaparHtml(meta.tipo || '-')}</div>
+    <div><strong>Equipo / Tag:</strong> ${escaparHtml(meta.equipo || '-')}</div>
+    <div><strong>Ubicación:</strong> ${escaparHtml(meta.ubicacion || '-')}</div>
+    <div><strong>Técnico:</strong> ${escaparHtml(meta.tecnico || '-')}</div>
+    <div><strong>Total registros:</strong> ${aportes.length}</div>
   </div>
+
+  <h2>1. Registro Fotográfico de Evidencias</h2>
+  ${tarjetasFotos}
+
+  <h2>2. Bitácora Técnica, Mediciones y Repuestos</h2>
   <table>
     <thead>
       <tr>
-        <th style="width:45px;">#</th>
+        <th style="width:42px;">#</th>
         <th style="width:155px;">Fecha / Hora</th>
-        <th style="width:95px;">Tipo</th>
-        <th>Contenido</th>
-        <th style="width:165px;">ID Entrada</th>
+        <th style="width:110px;">Tipo</th>
+        <th>Detalle / Mediciones / Repuestos</th>
+        <th style="width:90px;">LOTO</th>
       </tr>
     </thead>
-    <tbody>
-      ${filas}
-    </tbody>
+    <tbody>${filasAportes}</tbody>
   </table>
 </body>
 </html>`;
     }
 
-    function mostrarInformeEnVisor(htmlString) {
-      ultimoHtmlGenerado = htmlString;
+    function mostrarVisor(html) {
+      ultimoHtmlGenerado = html;
       visorWrap.style.display = 'block';
-      visorMarco.srcdoc = htmlString;
+      visorMarco.srcdoc = html;
       visorWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+
+    async function enviarAlServidor(payload) {
+      const res = await fetch(WEBHOOK_PRODUCCION, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const texto = await res.text();
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} — ${texto || res.statusText}`);
+      }
+      return texto;
+    }
+
+    async function sincronizarColaOffline() {
+      const cola = leerColaOffline();
+      if (!cola.length || !navigator.onLine) return;
+
+      btnSincronizar.disabled = true;
+      let enviados = 0;
+      const restantes = [];
+
+      for (const item of cola) {
+        try {
+          await enviarAlServidor(item);
+          enviados += 1;
+        } catch {
+          restantes.push(item);
+        }
+      }
+
+      guardarColaOffline(restantes);
+      btnSincronizar.disabled = false;
+      if (enviados > 0) {
+        mostrarEstado(`Se sincronizaron ${enviados} aporte(s) pendientes con n8n.`, 'ok');
+      }
+    }
+
+    async function construirPayloadActual(accion) {
+      const sessionId = normalizarOT(sessionInput.value);
+      const tipoMantenimiento = tipoInput.value;
+      const tecnico = tecnicoInput.value.trim();
+      const equipo = equipoInput.value.trim();
+      const ubicacion = ubicacionInput.value.trim();
+      const lotoConfirmado = lotoInput.checked;
+      const notas = notasInput.value.trim();
+
+      const fotos = [];
+      for (const slot of slotsFoto) {
+        const archivo = slot.input.files[0];
+        if (archivo) {
+          const dataUrl = await archivoABase64(archivo);
+          fotos.push({
+            etapa: slot.etapa,
+            nombre: archivo.name,
+            dataUrl
+          });
+        }
+      }
+
+      const textoFinal = notas || (fotos.length ? `[Evidencia fotográfica: ${fotos.map((f) => f.etapa).join(', ')}]` : (audioBase64Actual ? '[Nota de voz grabada]' : ''));
+
+      return {
+        origen: 'web_consola_campo',
+        accion,
+        session_id: sessionId,
+        tipo_mantenimiento: tipoMantenimiento,
+        tecnico,
+        equipo_activo: equipo,
+        ubicacion_planta: ubicacion,
+        loto_confirmado: lotoConfirmado,
+        texto: textoFinal,
+        fotos,
+        audio_base64: audioBase64Actual,
+        audio_mime: audioMimeActual,
+        enviado_en: new Date().toISOString()
+      };
+    }
+
+    function limpiarCamposAporte() {
+      notasInput.value = '';
+      lotoInput.checked = false;
+      audioBase64Actual = null;
+      audioMimeActual = null;
+      estadoAudio.textContent = 'Sin audio grabado';
+      slotsFoto.forEach((slot) => {
+        slot.input.value = '';
+        slot.preview.style.display = 'none';
+        slot.preview.removeAttribute('src');
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sessionId = normalizarOT(sessionInput.value);
+      sessionInput.value = sessionId;
+
+      if (!sessionId) {
+        mostrarEstado('Ingresa el ID de Sesión / Orden de Trabajo (OT).', 'err');
+        return;
+      }
+
+      const payload = await construirPayloadActual('agregar_entrada');
+      if (!payload.texto && payload.fotos.length === 0 && !payload.audio_base64) {
+        mostrarEstado('Agrega una nota técnica, audio o al menos una fotografía antes de registrar.', 'err');
+        return;
+      }
+
+      const huella = `${sessionId}|${payload.texto}|${payload.fotos.length}`;
+      const ahora = Date.now();
+      if (huella === ultimoEnvio.huella && ahora - ultimoEnvio.timestamp < VENTANA_ANTIDUPLICADO_MS) {
+        mostrarEstado('Evitamos duplicar el mismo envío inmediato.', 'warn');
+        return;
+      }
+
+      btnEnviar.disabled = true;
+      btnGenerar.disabled = true;
+
+      guardarHistorialLocal(sessionId, payload);
+      localStorage.setItem('manto_ultima_ot', sessionId);
+      ultimoEnvio = { huella, timestamp: ahora };
+
+      try {
+        if (!navigator.onLine) {
+          const cola = leerColaOffline();
+          cola.push(payload);
+          guardarColaOffline(cola);
+          mostrarEstado(`Sin conexión: aporte guardado en cola offline para ${sessionId}. Se enviará al recuperar señal.`, 'warn');
+          limpiarCamposAporte();
+          return;
+        }
+
+        mostrarEstado(`Enviando aporte de ${sessionId} a n8n...`, 'ok');
+        const resp = await enviarAlServidor(payload);
+        mostrarEstado(`Aporte registrado en ${sessionId}.\n${resp || 'OK'}`, 'ok');
+        limpiarCamposAporte();
+      } catch (err) {
+        const cola = leerColaOffline();
+        cola.push(payload);
+        guardarColaOffline(cola);
+        mostrarEstado(`No hubo respuesta directa del servidor (${err.message}). Se guardó en cola offline para reintento.`, 'warn');
+      } finally {
+        btnEnviar.disabled = false;
+        btnGenerar.disabled = false;
+      }
+    });
+
+    btnGenerar.addEventListener('click', async () => {
+      const sessionId = normalizarOT(sessionInput.value);
+      sessionInput.value = sessionId;
+      if (!sessionId) {
+        mostrarEstado('Ingresa la OT para generar el informe.', 'err');
+        return;
+      }
+
+      const meta = {
+        tipo: tipoInput.value,
+        equipo: equipoInput.value.trim(),
+        ubicacion: ubicacionInput.value.trim(),
+        tecnico: tecnicoInput.value.trim()
+      };
+
+      const aportesLocales = historialLocalPorOT[sessionId] || [];
+      let htmlFinal = construirInformeHTML(sessionId, meta, aportesLocales);
+
+      if (navigator.onLine) {
+        try {
+          const payloadConsulta = await construirPayloadActual('generar_informe');
+          const resp = await enviarAlServidor(payloadConsulta);
+          if (typeof resp === 'string' && resp.trim().startsWith('<')) {
+            htmlFinal = resp.trim();
+          }
+        } catch {
+          // Si n8n responde distinto o no devuelve HTML directo, se muestra el informe estructurado con las fotos y registros de la OT
+        }
+      }
+
+      mostrarVisor(htmlFinal);
+      mostrarEstado(`Informe generado para ${sessionId}.`, 'ok');
+    });
 
     btnAbrirPestana.addEventListener('click', () => {
       if (!ultimoHtmlGenerado) return;
@@ -440,131 +900,17 @@
       visorMarco.contentWindow.print();
     });
 
-    function setCargando(activo) {
-      btnEnviar.disabled = activo;
-      btnGenerar.disabled = activo;
-    }
-
-    async function enviarPayload(accion) {
-      guardarSesion();
-
-      const sessionId = normalizarOT(sessionInput.value);
-      const tipoMantenimiento = tipoInput.value;
-      const equipoActivo = equipoInput.value.trim();
-      const notasTecnicas = notasInput.value.trim();
-      const archivo = archivoInput.files[0];
-
-      if (!sessionId) {
-        mostrarEstado('Completa el ID de Sesión (OT).', true);
-        sessionInput.focus();
-        return;
-      }
-
-      if (accion === 'agregar_entrada' && !notasTecnicas && !archivo) {
-        mostrarEstado('Escribe una nota técnica o adjunta una imagen antes de enviar el aporte.', true);
-        notasInput.focus();
-        return;
-      }
-
-      const textoFinal = notasTecnicas || (archivo ? `[Imagen adjunta: ${archivo.name}]` : '');
-      const huellaEnvio = `${sessionId}|${textoFinal}|${archivo ? archivo.name : ''}`;
-      const ahora = Date.now();
-
-      if (
-        accion === 'agregar_entrada' &&
-        huellaEnvio === ultimoEnvio.huella &&
-        ahora - ultimoEnvio.timestamp < VENTANA_ANTIDUPLICADO_MS
-      ) {
-        mostrarEstado('Este mismo aporte ya se acaba de enviar para esa OT. Evitamos duplicarlo.', true);
-        return;
-      }
-
-      let imagenBase64 = null;
-      let imagenNombre = null;
-      if (archivo && accion === 'agregar_entrada') {
-        imagenBase64 = await leerArchivoBase64(archivo);
-        imagenNombre = archivo.name;
-      }
-
-      const payload = {
-        origen: 'web_form',
-        accion,
-        session_id: sessionId,
-        tipo_mantenimiento: tipoMantenimiento,
-        equipo_activo: equipoActivo,
-        texto: textoFinal,
-        imagen_base64: imagenBase64,
-        imagen_nombre: imagenNombre,
-        enviado_en: new Date().toISOString()
-      };
-
-      setCargando(true);
-      try {
-        mostrarEstado(
-          accion === 'generar_informe'
-            ? 'Consultando datos del informe...'
-            : 'Guardando aporte en n8n...'
-        );
-
-        const res = await fetch(WEBHOOK_PRODUCCION, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        const respuestaTexto = await res.text();
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} - ${respuestaTexto || res.statusText}`);
-        }
-
-        if (accion === 'generar_informe') {
-          let parsed = respuestaTexto;
-          try {
-            parsed = JSON.parse(respuestaTexto);
-          } catch {
-            // Se conserva como texto o HTML
-          }
-
-          const info = normalizarDatosReporte(parsed, {
-            sessionId,
-            tipoMantenimiento,
-            equipoActivo
-          });
-
-          const htmlFinal = construirHtmlReporte(info);
-          if (!htmlFinal || htmlFinal.trim().length < 20) {
-            throw new Error('La respuesta del informe llegó vacía desde n8n.');
-          }
-
-          mostrarInformeEnVisor(htmlFinal);
-
-          mostrarEstado(
-            info.htmlDirecto
-              ? `Informe generado para ${sessionId}.`
-              : `Informe generado para ${sessionId} (${info.entradas.length} entradas válidas).`
-          );
-        } else {
-          ultimoEnvio = { huella: huellaEnvio, timestamp: Date.now() };
-          mostrarEstado(`Información registrada en ${sessionId}.\n${respuestaTexto || 'OK'}`);
-          notasInput.value = '';
-          archivoInput.value = '';
-        }
-      } catch (err) {
-        mostrarEstado(`Error al comunicar con n8n: ${err.message}`, true);
-      } finally {
-        setCargando(false);
-      }
-    }
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      enviarPayload('agregar_entrada');
+    btnSincronizar.addEventListener('click', sincronizarColaOffline);
+    tipoInput.addEventListener('change', actualizarGuiaFlujo);
+    window.addEventListener('online', () => {
+      actualizarEstadoRedYCola();
+      sincronizarColaOffline();
     });
+    window.addEventListener('offline', actualizarEstadoRedYCola);
 
-    btnGenerar.addEventListener('click', () => {
-      enviarPayload('generar_informe');
-    });
+    sessionInput.value = normalizarOT(localStorage.getItem('manto_ultima_ot') || '');
+    actualizarGuiaFlujo();
+    actualizarEstadoRedYCola();
   </script>
 </body>
 </html>
